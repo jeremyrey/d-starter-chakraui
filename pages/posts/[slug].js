@@ -293,7 +293,7 @@ export async function getStaticProps(context) {
   if (process.env.BLOG_URL == undefined) return
   let params = {
     by_slugs: 'posts/post,' + 'settings',
-    version: 'draft',
+    version: 'published',
   }
 
   const storyblokApi = getStoryblokApi()

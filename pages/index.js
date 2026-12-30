@@ -40,7 +40,7 @@ export default function Index({ story, settings }) {
 export async function getStaticProps(context) {
   let params = {
     by_slugs: 'home,' + 'settings',
-    version: 'draft',
+    version: 'published',
   }
 
   const storyblokApi = getStoryblokApi()

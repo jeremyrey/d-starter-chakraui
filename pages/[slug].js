@@ -40,7 +40,7 @@ export default function DynamicPage({ story, settings }) {
 export async function getStaticProps(context) {
   let params = {
     by_slugs: context.params.slug + ',' + 'settings',
-    version: 'draft',
+    version: 'published',
   }
 
   const storyblokApi = getStoryblokApi()
@@ -70,7 +70,7 @@ export async function getStaticProps(context) {
 export async function getStaticPaths() {
   const storyblokApi = getStoryblokApi()
   let params = {
-    version: 'draft',
+    version: 'published',
     excluding_slugs: 'settings,home',
   }
   let { data } = await storyblokApi.get('cdn/stories', params)
