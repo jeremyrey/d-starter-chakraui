@@ -10,7 +10,7 @@ async function sendEmail(req, res) {
         {
           content: req.body.fileBase64,
           filename: req.body.filename,
-          type: req.body.extension,
+          contentType: req.body.extension,
           disposition: 'attachment',
         },
       ]
