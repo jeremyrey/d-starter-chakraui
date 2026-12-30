@@ -7,7 +7,7 @@ import { useExtractInputsFormBloks } from '../hooks/useExtractInputsFromBloks.ho
 
 const Form = ({ blok }) => {
   const jsonParams = propsToJson(blok.props)
-  // 'idle' | 'sending' | 'sent' | 'error'
+  // 'idle' | 'sending' | 'sent' | 'error' | 'limited'
   const [status, setStatus] = useState('idle')
 
   const blok_inputs = useExtractInputsFormBloks(blok.content)
@@ -50,6 +50,7 @@ const Form = ({ blok }) => {
         body: JSON.stringify({
           message: message,
           replyTo: replyTo,
+          trap: e.target.elements.extra_details.value,
           ...fileInfo,
         }),
         headers: {
@@ -57,7 +58,8 @@ const Form = ({ blok }) => {
         },
         method: 'POST',
       })
-      setStatus(res.ok ? 'sent' : 'error')
+      if (res.ok) setStatus('sent')
+      else setStatus(res.status === 429 ? 'limited' : 'error')
     } catch (error) {
       setStatus('error')
     }
@@ -90,11 +92,32 @@ const Form = ({ blok }) => {
         {blok.content.map((_blok) => (
           <StoryblokComponent blok={_blok} key={_blok._uid} />
         ))}
+        {/* Honeypot: hidden from people, filled in by bots. Keep it last, as
+            handleSubmit matches the fields above by position. */}
+        <Box
+          aria-hidden="true"
+          position="absolute"
+          left="-10000px"
+          w="1px"
+          h="1px"
+          overflow="hidden"
+        >
+          <label>
+            Ne pas remplir
+            <input
+              type="text"
+              name="extra_details"
+              tabIndex={-1}
+              autoComplete="off"
+            />
+          </label>
+        </Box>
       </form>
-      {status === 'error' && (
+      {(status === 'error' || status === 'limited') && (
         <Text role="alert" color="red.600" mt="15px">
-          Votre message n’a pas pu être envoyé. Merci de réessayer dans quelques
-          instants.
+          {status === 'limited'
+            ? 'Vous avez envoyé trop de messages. Merci de réessayer dans 10 minutes.'
+            : 'Votre message n’a pas pu être envoyé. Merci de réessayer dans quelques instants.'}
         </Text>
       )}
     </Box>
