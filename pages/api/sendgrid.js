@@ -10,6 +10,14 @@ const escapeHtml = (text) =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;')
 
+// A single plain address: no display name, list or line break
+const isEmail = (value) =>
+  typeof value === 'string' &&
+  value.length <= 254 &&
+  /^[^\s@<>,;:"()[\]\\]+@[^\s@<>,;:"()[\]\\]+\.[^\s@<>,;:"()[\]\\]+$/.test(
+    value
+  )
+
 async function sendEmail(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST')
@@ -23,7 +31,7 @@ async function sendEmail(req, res) {
     return res.status(500).json({ error: 'Email is not configured' })
   }
 
-  const { message, fileBase64, filename, extension } = req.body || {}
+  const { message, replyTo, fileBase64, filename, extension } = req.body || {}
   if (typeof message !== 'string' || !message.trim()) {
     return res.status(400).json({ error: 'Invalid message' })
   }
@@ -48,6 +56,8 @@ async function sendEmail(req, res) {
     const { error } = await resend.emails.send({
       to,
       from: 'go@d-starter.fr', // your website email address here
+      // An invalid address must not prevent the message from being delivered
+      replyTo: isEmail(replyTo) ? replyTo : undefined,
       subject: 'Nouveau message depuis votre site',
       html: `<div>${escapeHtml(message).replace(/\r?\n/g, '<br>')}</div>`,
       attachments,
