@@ -45,7 +45,7 @@ export async function getStaticProps(context) {
 
   let params = {
     by_slugs: 'posts/index,' + 'settings',
-    version: 'draft',
+    version: 'published',
   }
 
   const storyblokApi = getStoryblokApi()
