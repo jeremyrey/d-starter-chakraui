@@ -31,7 +31,15 @@ async function sendEmail(req, res) {
     return res.status(500).json({ error: 'Email is not configured' })
   }
 
-  const { message, replyTo, fileBase64, filename, extension } = req.body || {}
+  const { message, replyTo, trap, fileBase64, filename, extension } =
+    req.body || {}
+
+  // Honeypot filled in: pretend it worked so the bot does not adapt
+  if (trap) {
+    console.warn('Contact form: honeypot filled in, message dropped')
+    return res.status(200).json({ error: '' })
+  }
+
   if (typeof message !== 'string' || !message.trim()) {
     return res.status(400).json({ error: 'Invalid message' })
   }
