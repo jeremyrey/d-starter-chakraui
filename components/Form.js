@@ -18,7 +18,7 @@ const Form = ({ blok }) => {
 
     const inputs = Object.entries(e.target)
 
-    let message = 'Bonjour, <br>Voici les détails du message : <br><br>'
+    let message = 'Bonjour,\nVoici les détails du message :\n\n'
     let file
     let fileInfo = {}
     blok_inputs.forEach(function (_value, i) {
@@ -30,9 +30,9 @@ const Form = ({ blok }) => {
           jsonParams.name_text +
           ' : ' +
           (inputs[i][1].checked ? 'Oui' : 'Non') +
-          '<br>'
+          '\n'
       } else {
-        message += jsonParams.name_text + ' : ' + inputs[i][1].value + '<br>'
+        message += jsonParams.name_text + ' : ' + inputs[i][1].value + '\n'
       }
     })
     if (file) {
@@ -40,8 +40,6 @@ const Form = ({ blok }) => {
     }
     const res = await fetch('/api/sendgrid', {
       body: JSON.stringify({
-        email: blok.contact,
-        subject: 'Nouveau message depuis votre site',
         message: message,
         ...fileInfo,
       }),
